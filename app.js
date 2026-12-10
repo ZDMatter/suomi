@@ -106,7 +106,8 @@ function home() {
       <div><span class="eyebrow">Kappale ${chapter.number} · Beginner Finnish</span>
         <h1 lang="fi">${chapter.number===1?"Hei ja<br>tervetuloa!":escapeText(chapter.title)}</h1>
         <p>${chapter.description}</p>
-        <a class="button light" href="#practice/mixed">Start a quick round</a>
+        <div class="actions"><a class="button light" href="#read">Read this chapter</a>
+        <a class="button hero-outline" href="#practice/mixed">Start a quick round</a></div>
       </div>
       <div class="art" aria-hidden="true"><span class="spark">✦</span><span class="speech">${chapter.art[0]}</span><span class="speech second">${chapter.art[1]}</span></div>
     </section>
@@ -313,32 +314,39 @@ function chapterLink(number,page) {
 
 function route() {
   const [page,mode] = (location.hash.slice(1)||"home").split("/");
-  document.querySelectorAll("nav a").forEach(link=>{
+  document.querySelectorAll(".top nav a").forEach(link=>{
     if (link.hash===`#${page}`) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
-  if (page==="study") studyPage();
+  if (page==="read") readingPage(mode);
+  else if (page==="study") studyPage();
   else if (page==="progress") progressPage();
   else if (page==="audio" && ["listen","speak"].includes(mode)) renderAudioRound(mode);
   else if (page==="practice" && ["mixed","review",...lessons.map(lesson=>lesson.id)].includes(mode)) practice(mode);
   else home();
 }
 
-function speak(words) {
+function speak(words,bySentence=false) {
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     announce("Speech is unavailable in this browser."); return;
   }
   speechSynthesis.cancel();
   const voice = speechSynthesis.getVoices().find(candidate=>candidate.lang.toLowerCase().startsWith("fi"));
   if (!voice) { announce("Add a Finnish speech voice in your device settings to hear the Finnish audio."); return; }
-  const utterance = new SpeechSynthesisUtterance(words.replaceAll(" / ",". "));
-  utterance.lang = "fi-FI";
-  utterance.rate = .83;
-  utterance.voice = voice;
-  utterance.onerror = event=> {
-    if (!["canceled","interrupted"].includes(event.error)) announce("Finnish audio could not play on this device.");
-  };
-  speechSynthesis.speak(utterance);
+  const speech = words.replaceAll(" / ",". ");
+  const segments = bySentence && typeof Intl.Segmenter==="function"
+    ? Array.from(new Intl.Segmenter("fi",{granularity:"sentence"}).segment(speech),item=>item.segment)
+    : [speech];
+  for (const segment of segments) {
+    const utterance = new SpeechSynthesisUtterance(segment);
+    utterance.lang = "fi-FI";
+    utterance.rate = .83;
+    utterance.voice = voice;
+    utterance.onerror = event=> {
+      if (!["canceled","interrupted"].includes(event.error)) announce("Finnish audio could not play on this device.");
+    };
+    speechSynthesis.speak(utterance);
+  }
 }
 
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
@@ -375,7 +383,8 @@ screen.addEventListener("click",event=>{
     }
     studyContent();
     screen.querySelector(`[data-action="${action}"]`).focus();
-  } else if (action==="speak") speak(word);
+  } else if (action==="speak" || action==="read-aloud") speak(word,action==="read-aloud");
+  else if (action==="reading-hints") toggleReadingHints(button);
   else if (action==="export") {
     const href = URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:"application/json"}));
     const download = Object.assign(document.createElement("a"),{href,download:`moi-finnish-chapter-${chapter.number}-progress.json`});
@@ -409,6 +418,7 @@ screen.addEventListener("change",async event=>{
 });
 
 window.addEventListener("hashchange",()=>{
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (!location.hash.startsWith("#practice/")) session=null;
   if (audioRound) { clearAudio(); audioRound=null; }
   route(); window.scrollTo(0,0); screen.focus({preventScroll:true});
@@ -417,7 +427,7 @@ window.addEventListener("storage",event=>{
   if (event.key!==storageKey || !event.newValue) return;
   try {
     progress=parseProgress(event.newValue);
-    if (!location.hash.startsWith("#practice/") && !location.hash.startsWith("#audio/") && location.hash!=="#study") route();
+    if (["","#home","#progress"].includes(location.hash)) route();
   } catch { /* Ignore invalid updates from another tab. */ }
 });
 const picker = document.querySelector("#chapter-picker");
@@ -426,7 +436,7 @@ picker.addEventListener("change",()=>{
   const next = new URL(location.href);
   if (picker.value==="1") next.searchParams.delete("chapter");
   else next.searchParams.set("chapter",picker.value);
-  next.hash="home";
+  next.hash=location.hash.startsWith("#read")?"read":"home";
   location.assign(next);
 });
 document.title = `Moi! Finnish · Kappale ${chapter.number}`;
