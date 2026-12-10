@@ -9,7 +9,6 @@ const progressKey = number=> number===1 ? "moi-finnish-progress-v1" : `moi-finni
 const storageKey = progressKey(chapter.number);
 let progress = {chapter:chapter.number,items:{},pronunciation:{}};
 let session;
-let installPrompt;
 let noticeTimer;
 let study = {tab:"Grammar", category:"Sanasto", query:"", card:0, flipped:false};
 
@@ -342,15 +341,6 @@ function speak(words) {
   speechSynthesis.speak(utterance);
 }
 
-document.querySelector("#install").addEventListener("click",async()=>{
-  if (installPrompt) {
-    const prompt = installPrompt;
-    installPrompt = null;
-    try { await prompt.prompt(); return; } catch { /* Show the browser instructions below. */ }
-  }
-  document.querySelector("#install-dialog").showModal();
-});
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 screen.addEventListener("click",event=>{
