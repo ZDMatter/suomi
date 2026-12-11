@@ -7,7 +7,7 @@ const chapter = chapterLibrary.find(entry=>entry.number===chapterNumber) || chap
 const {lessons, deck, questions} = chapter;
 const progressKey = number=> number===1 ? "moi-finnish-progress-v1" : `moi-finnish-progress-v1-chapter-${number}`;
 const storageKey = progressKey(chapter.number);
-let progress = {chapter:chapter.number,items:{},pronunciation:{}};
+let progress = {chapter:chapter.number,items:{},pronunciation:{},reading:{},exerciseWork:{}};
 let session;
 let noticeTimer;
 let study = {tab:"Grammar", category:"Sanasto", query:"", card:0, flipped:false};
@@ -33,7 +33,12 @@ function parseProgress(raw, entry=chapter) {
     const score = parseSpeakingScore(data.pronunciation?.[item.speakId]);
     if (score) pronunciation[item.speakId]=score;
   }
-  return {chapter:entry.number,items,pronunciation};
+  const reading = {};
+  for (const section of chapterReadingSections(entry)) {
+    if (data.reading?.[section.id]===true) reading[section.id]=true;
+  }
+  const exerciseWork = cleanExerciseWork(data.exerciseWork,entry.number);
+  return {chapter:entry.number,items,pronunciation,reading,exerciseWork};
 }
 
 try {
@@ -121,7 +126,7 @@ function home() {
       ${audioLink("listen","Listening","Play a short recording and pick its meaning.",voice.listening,voice.total)}
       ${audioLink("speak","Speaking","Repeat aloud and check which words the browser hears.",voice.speaking,voice.total)}
     </section>
-    <div class="section-head"><h2>Practice by topic</h2><a class="text-link" href="#study">Study guide</a></div>
+    <div class="section-head"><h2>Practice by topic</h2><a class="text-link" href="#exercises">Textbook exercises</a></div>
     <section class="cards" aria-label="Practice topics">${cards}</section>`;
 }
 
@@ -256,6 +261,8 @@ function progressPage() {
   const stats = [[`${known}/${questions.length}`,"Questions learned"],[tries,"Answers given"],[tries?`${Math.round(correct/tries*100)}%`:"—","Answer accuracy"]];
   screen.innerHTML = heading("Your progress","A question counts as learned after you get it right. Progress is saved on this device.")+
     `<div class="stats">${stats.map(([value,label])=>`<div class="panel"><strong>${value}</strong><span>${label}</span></div>`).join("")}</div>
+    ${readingProgressPanel()}
+    ${exerciseProgressPanel()}
     <div class="section-head"><h2>Listening and speaking</h2></div>
     <section class="voice-grid review-note" aria-label="Audio exercise progress">
       ${audioLink("listen","Listening","Sentences understood",voice.listening,voice.total)}
@@ -288,7 +295,7 @@ function progressPage() {
     <button class="button outline" data-action="import">Import backup</button><input type="file" id="backup" accept=".json,application/json" hidden></div>
     <div class="section-head"><h2>All chapters</h2></div>
     <div class="course-list">${chapterLibrary.map(entry=>{
-      let record = {items:{},pronunciation:{}};
+      let record = {items:{},pronunciation:{},reading:{},exerciseWork:{}};
       try {
         const raw = localStorage.getItem(progressKey(entry.number));
         if (raw) record = parseProgress(raw,entry);
@@ -296,8 +303,12 @@ function progressPage() {
       const {known: learned} = counts(entry.questions,entry===chapter?progress:record);
       const skills = audioProgress(entry,entry===chapter?progress:record);
       const sounds = speakingSummary(entry,entry===chapter?progress:record);
+      const read = readingStats(chapterReadingSections(entry),entry===chapter?progress:record);
+      const exercises = exerciseWorkStats(entry.number,(entry===chapter?progress:record).exerciseWork);
       return `<a class="panel" href="${chapterLink(entry.number,"progress")}" ${entry===chapter?'aria-current="page"':""}>
         <strong lang="fi">${entry.number} · ${escapeText(entry.title)}</strong>
+        <span class="course-count">Reading ${read.done}/${read.total}</span>
+        <span class="course-count">Textbook exercises ${exercises.complete}/${exercises.total}</span>
         <span class="course-count">Quiz ${learned}/${entry.questions.length} · Listening ${skills.listening}/${skills.total} · Speaking ${skills.speaking}/${skills.total}</span>
         ${sounds.scored?`<span class="course-count">Pronunciation ${sounds.average}% best average · ${sounds.scored}/${skills.total} scored</span>`:""}
       </a>`;
@@ -313,12 +324,13 @@ function chapterLink(number,page) {
 }
 
 function route() {
-  const [page,mode] = (location.hash.slice(1)||"home").split("/");
+  const [page,mode,item] = (location.hash.slice(1)||"home").split("/");
   document.querySelectorAll(".top nav a").forEach(link=>{
     if (link.hash===`#${page}`) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   });
   if (page==="read") readingPage(mode);
+  else if (page==="exercises") exercisePage(mode,item);
   else if (page==="study") studyPage();
   else if (page==="progress") progressPage();
   else if (page==="audio" && ["listen","speak"].includes(mode)) renderAudioRound(mode);
@@ -352,10 +364,18 @@ function speak(words,bySentence=false) {
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 screen.addEventListener("click",event=>{
+  if (event.target.closest("[data-scroll-to-exercise]")) {
+    event.preventDefault();
+    const sheet = screen.querySelector("#exercise-sheet");
+    sheet.focus({preventScroll:true});
+    sheet.scrollIntoView({block:"start"});
+    return;
+  }
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const {action,index,value,word} = button.dataset;
   if (action.startsWith("audio-")) { handleAudioAction(action,index); return; }
+  if (action.startsWith("work-")) { handleExerciseWork(action,button); return; }
   if (action==="answer" && session.selected===null) {
     const q = session.queue[session.index];
     session.selected = q.options[Number(index)];
@@ -384,9 +404,10 @@ screen.addEventListener("click",event=>{
     studyContent();
     screen.querySelector(`[data-action="${action}"]`).focus();
   } else if (action==="speak" || action==="read-aloud") speak(word,action==="read-aloud");
-  else if (action==="reading-hints") toggleReadingHints(button);
+  else if (action.startsWith("reading-")) handleReadingAction(action,button);
   else if (action==="export") {
-    const href = URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:"application/json"}));
+    const backup = {...progress,extraExerciseWork:textbookWork("extra")};
+    const href = URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}));
     const download = Object.assign(document.createElement("a"),{href,download:`moi-finnish-chapter-${chapter.number}-progress.json`});
     download.click();
     setTimeout(()=>URL.revokeObjectURL(href),1000);
@@ -395,15 +416,25 @@ screen.addEventListener("click",event=>{
 
 screen.addEventListener("input",event=>{
   if (event.target.id==="word-search") { study.query=event.target.value;studyContent(); }
+  else if ("exerciseDraft" in event.target.dataset || "exerciseAnswer" in event.target.dataset) saveExerciseDraft(event.target);
 });
 screen.addEventListener("change",async event=>{
   if (event.target.id==="deck") {
     study.category=event.target.value; study.card=0; study.flipped=false; studyContent();
+  } else if (event.target.id==="exercise-page-number") {
+    location.hash=`exercises/${event.target.value}`;
+  } else if (event.target.id==="exercise-number") {
+    location.hash=event.target.value;
+  } else if (event.target.id==="exercise-track") {
+    selectExerciseAudio(event.target.value);
+  } else if (event.target.id==="exercise-speed") {
+    changeExerciseSpeed(event.target.value);
   } else if (event.target.id==="backup" && event.target.files[0]) {
     try {
       const file = event.target.files[0];
-      if (file.size>100000) throw new Error("File too large");
-      const backup = parseProgress(await file.text());
+      if (file.size>500000) throw new Error("File too large");
+      const source = await file.text();
+      const backup = parseProgress(source);
       for (const [id,incoming] of Object.entries(backup.items)) {
         const current = progress.items[id] || incoming;
         const latest = current.updated>=incoming.updated?current:incoming;
@@ -412,6 +443,10 @@ screen.addEventListener("change",async event=>{
       for (const [id,incoming] of Object.entries(backup.pronunciation)) {
         progress.pronunciation[id]=mergeSpeakingScores(progress.pronunciation[id],incoming);
       }
+      Object.assign(progress.reading,backup.reading);
+      mergeExerciseWork(progress.exerciseWork,backup.exerciseWork);
+      mergeExerciseWork(textbookWork("extra"),cleanExerciseWork(JSON.parse(source).extraExerciseWork,"extra"));
+      persistExerciseWork("extra");
       saveProgress(); progressPage(); announce("Progress backup imported.");
     } catch { announce(`Choose a valid progress backup for Kappale ${chapter.number}.`); }
   }
@@ -436,7 +471,7 @@ picker.addEventListener("change",()=>{
   const next = new URL(location.href);
   if (picker.value==="1") next.searchParams.delete("chapter");
   else next.searchParams.set("chapter",picker.value);
-  next.hash=location.hash.startsWith("#read")?"read":"home";
+  next.hash=location.hash.startsWith("#read")?"read":location.hash.startsWith("#exercises")?"exercises":"home";
   location.assign(next);
 });
 document.title = `Moi! Finnish · Kappale ${chapter.number}`;

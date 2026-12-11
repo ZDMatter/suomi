@@ -1,11 +1,13 @@
-const cacheName = "moi-finnish-v8";
+const cacheName = "moi-finnish-v10";
 const voiceClips = Array.from({length:9},(_,chapter)=>
   Array.from({length:3},(_,index)=>`./audio/chapter-${chapter+1}-${index+1}.wav`)
 ).flat();
 const shell = [
-  "./index.html","./style.css?course=5","./lessons.js?course=5","./chapters.js?course=5",
-  "./readings.js?course=5","./reader.js?course=5","./audio-lessons.js?course=5","./pronunciation.js?course=5",
-  "./audio-practice.js?course=5","./app.js?course=5",
+  "./index.html","./style.css?course=7","./lessons.js?course=7","./chapters.js?course=7",
+  "./readings.js?course=7","./reading-translations.js?course=7","./reader.js?course=7",
+  "./exercise-audio.js?course=7","./exercise-catalog.js?course=7","./exercise-answer-bank.js?course=7",
+  "./exercise-practice.js?course=7","./exercises.js?course=7",
+  "./audio-lessons.js?course=7","./pronunciation.js?course=7","./audio-practice.js?course=7","./app.js?course=7",
   "./manifest.webmanifest","./icon-192.png","./icon-512.png",...voiceClips
 ];
 const entry = new URL("./index.html", self.location.href).href;

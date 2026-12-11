@@ -5,7 +5,8 @@ const readings = {};
 function addReading(chapterNumber,title,pages,sections) {
   (readings[chapterNumber] ??= []).push({
     title,pages,
-    sections:sections.map(([heading,body,hints,question,answer])=>({
+    sections:sections.map(([heading,body,hints,question,answer],index)=>({
+      id:`reading-${pages.split("–")[0]}-${index+1}`,
       heading,
       paragraphs:body.trim().split("\n").map(line=>{
         const [first,second] = line.trim().split("|");
