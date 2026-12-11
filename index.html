@@ -9,21 +9,22 @@
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?course=7">
-  <script src="lessons.js?course=7" defer></script>
-  <script src="chapters.js?course=7" defer></script>
-  <script src="readings.js?course=7" defer></script>
-  <script src="reading-translations.js?course=7" defer></script>
-  <script src="reader.js?course=7" defer></script>
-  <script src="exercise-audio.js?course=7" defer></script>
-  <script src="exercise-catalog.js?course=7" defer></script>
-  <script src="exercise-answer-bank.js?course=7" defer></script>
-  <script src="exercise-practice.js?course=7" defer></script>
-  <script src="exercises.js?course=7" defer></script>
-  <script src="audio-lessons.js?course=7" defer></script>
-  <script src="pronunciation.js?course=7" defer></script>
-  <script src="audio-practice.js?course=7" defer></script>
-  <script src="app.js?course=7" defer></script>
+  <script src="display.js?course=8"></script>
+  <link rel="stylesheet" href="style.css?course=8">
+  <script src="lessons.js?course=8" defer></script>
+  <script src="chapters.js?course=8" defer></script>
+  <script src="readings.js?course=8" defer></script>
+  <script src="reading-translations.js?course=8" defer></script>
+  <script src="reader.js?course=8" defer></script>
+  <script src="exercise-audio.js?course=8" defer></script>
+  <script src="exercise-catalog.js?course=8" defer></script>
+  <script src="exercise-answer-bank.js?course=8" defer></script>
+  <script src="exercise-practice.js?course=8" defer></script>
+  <script src="exercises.js?course=8" defer></script>
+  <script src="audio-lessons.js?course=8" defer></script>
+  <script src="pronunciation.js?course=8" defer></script>
+  <script src="audio-practice.js?course=8" defer></script>
+  <script src="app.js?course=8" defer></script>
 </head>
 <body>
   <a class="skip" href="#screen">Skip to content</a>
@@ -33,7 +34,21 @@
       <a href="#home">Home</a><a href="#read">Read</a><a href="#study">Study</a><a href="#exercises">Exercises</a><a href="#progress">Progress</a>
     </nav>
   </div></header>
-  <div class="chapter-bar"><label for="chapter-picker">Chapter</label><select id="chapter-picker"></select></div>
+  <div class="chapter-bar">
+    <div class="chapter-field"><label for="chapter-picker">Chapter</label><select id="chapter-picker"></select></div>
+    <details class="display-settings">
+      <summary>Display</summary>
+      <div class="display-options">
+        <label for="display-theme">Theme</label>
+        <select id="display-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+        <label for="display-size">Text size</label>
+        <select id="display-size">
+          <option value="small">Small</option><option value="default" selected>Default</option>
+          <option value="large">Large</option><option value="extra-large">Extra large</option>
+        </select>
+      </div>
+    </details>
+  </div>
   <main id="screen" tabindex="-1"></main>
   <footer><span>Moi! Finnish</span></footer>
   <div id="notice" role="status" aria-live="polite"></div>
