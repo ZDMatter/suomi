@@ -1,12 +1,13 @@
-const cacheName = "moi-finnish-v9";
+const cacheName = "moi-finnish-v10";
 const voiceClips = Array.from({length:9},(_,chapter)=>
   Array.from({length:3},(_,index)=>`./audio/chapter-${chapter+1}-${index+1}.wav`)
 ).flat();
 const shell = [
-  "./index.html","./style.css?course=6","./lessons.js?course=6","./chapters.js?course=6",
-  "./readings.js?course=6","./reading-translations.js?course=6","./reader.js?course=6",
-  "./exercise-audio.js?course=6","./exercises.js?course=6","./audio-lessons.js?course=6","./pronunciation.js?course=6",
-  "./audio-practice.js?course=6","./app.js?course=6",
+  "./index.html","./style.css?course=7","./lessons.js?course=7","./chapters.js?course=7",
+  "./readings.js?course=7","./reading-translations.js?course=7","./reader.js?course=7",
+  "./exercise-audio.js?course=7","./exercise-catalog.js?course=7","./exercise-answer-bank.js?course=7",
+  "./exercise-practice.js?course=7","./exercises.js?course=7",
+  "./audio-lessons.js?course=7","./pronunciation.js?course=7","./audio-practice.js?course=7","./app.js?course=7",
   "./manifest.webmanifest","./icon-192.png","./icon-512.png",...voiceClips
 ];
 const entry = new URL("./index.html", self.location.href).href;

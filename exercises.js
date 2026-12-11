@@ -6,7 +6,7 @@ const solutionRange = [329,341];
 let exerciseTrack = "";
 let exercisePlaybackRate = .75;
 
-function exercisePage(selection) {
+function exercisePage(selection,itemSelection) {
   const currentRange = exerciseRanges[chapter.number-1];
   const inRange = (page,[first,last])=>Number.isInteger(page) && page>=first && page<=last;
   const requested = Number(selection);
@@ -14,11 +14,15 @@ function exercisePage(selection) {
   const extra = inRange(requested,extraExerciseRange);
   const [first,last] = solutions?solutionRange:extra?extraExerciseRange:currentRange;
   const page = inRange(requested,[first,last])?requested:first;
+  const group = extra?"extra":String(chapter.number);
+  const itemsOnPage = solutions?[]:exerciseCatalog[group].filter(item=>page>=item.page && page<=item.end);
+  const item = itemsOnPage.find(entry=>entry.number===Number(itemSelection)) || itemsOnPage[0];
   const file = `exercises/page-${page}.jpg`;
   const title = solutions?"Harjoitusten ratkaisut":extra?"Lisäharjoitukset":"Harjoitukset";
   const tracks = solutions || extra?[]:textbookExerciseAudio[chapter.number] || [];
-  const selected = tracks.some(track=>track.file===exerciseTrack)?exerciseTrack:"";
-  const nextHref = page<last?`#exercises/${page+1}`
+  const relatedTrack = item && tracks.find(track=>new RegExp(`^Harjoitus ${item.number}(?:\\s|$)`).test(track.label));
+  const selected = tracks.some(track=>track.file===exerciseTrack)?exerciseTrack:relatedTrack?.file || "";
+  const nextHref = page<last?(item && page<item.end?exerciseLink(item,page+1):`#exercises/${page+1}`)
     :solutions?"#exercises"
     :extra?"#exercises/329"
     :chapter.number<chapterLibrary.length?chapterLink(chapter.number+1,"exercises"):"#exercises/290";
@@ -32,7 +36,7 @@ function exercisePage(selection) {
     <h1 lang="fi">${title}</h1>
     <p>${solutions?"Check your work against the textbook’s answer key."
       :extra?"Extra practice from the end of the textbook."
-      :"Work through the numbered exercises on the original textbook pages."}</p>
+      :"Choose a textbook exercise, answer it in the app, and check your work."}</p>
   </div>
   <div class="exercise-reader">
     <nav class="reader-passages" aria-label="Exercise sections">
@@ -66,12 +70,15 @@ function exercisePage(selection) {
       </div>
       <audio id="exercise-player" controls preload="none" ${selected?`src="${escapeText(selected)}"`:"hidden"} aria-label="Textbook exercise recording"></audio>
     </details>`:""}
-    <figure class="panel exercise-sheet">
+    <div class="exercise-layout ${item?"exercise-layout-active":""}">
+    ${item?renderExerciseWorkspace(group,item):""}
+    <figure class="panel exercise-sheet" id="exercise-sheet" tabindex="-1">
       <figcaption>Suomen mestari 1 · 2nd edition · Printed page ${page}
         <a class="text-link" href="${file}" target="_blank" rel="noopener">Open full size</a>
       </figcaption>
       <img src="${file}" alt="Scanned ${solutions?"answer key":"exercise"} page ${page} from Suomen mestari 1, second edition" width="1025" height="1450" decoding="async">
     </figure>
+    </div>
     <div class="actions exercise-footer">
       ${page>first?`<a class="text-link" href="#exercises/${page-1}">Previous page</a>`:""}
       <a class="button" href="${nextHref}">${nextLabel}</a>
