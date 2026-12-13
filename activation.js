@@ -8,17 +8,57 @@
   const panel = document.querySelector("#activation-panel");
   const form = document.querySelector("#activation-form");
   const status = document.querySelector("#activation-status");
+  const accountBar = document.querySelector("#account-bar");
+  const accountIdentity = document.querySelector("#account-identity");
+  const signOutButton = document.querySelector("#sign-out");
   const storageKey = `moi-finnish-activation-v1:${projectId}`;
   const buttons = [...form.querySelectorAll("button")];
+  let signedIn = readActivation();
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (typeof saved?.uid === "string" && saved.uid) return;
-  } catch { /* A fresh activation is needed when local storage is unavailable. */ }
+  function readActivation() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (typeof saved?.uid === "string" && saved.uid) {
+        return { uid: saved.uid, email: typeof saved.email === "string" ? saved.email : "" };
+      }
+    } catch { /* A fresh activation is needed when local storage is unavailable. */ }
+    return null;
+  }
 
-  root.dataset.activation = "required";
-  panel.hidden = false;
-  document.querySelector("#activation-title").focus();
+  function renderAccount() {
+    panel.hidden = Boolean(signedIn);
+    accountBar.hidden = !signedIn;
+    if (signedIn) {
+      delete root.dataset.activation;
+      accountIdentity.textContent = signedIn.email ? `Signed in as ${signedIn.email}` : "Signed in on this device";
+    } else {
+      root.dataset.activation = "required";
+      document.querySelector("#activation-title").focus();
+    }
+  }
+
+  function reloadIfAccountChanged() {
+    const latest = readActivation();
+    if (latest?.uid !== signedIn?.uid || latest?.email !== signedIn?.email) location.reload();
+  }
+
+  renderAccount();
+  window.addEventListener("storage", event => {
+    if (event.key === storageKey || event.key === null) reloadIfAccountChanged();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) reloadIfAccountChanged();
+  });
+
+  signOutButton.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      document.querySelector("#account-status").textContent = "Couldn’t sign out. Check your device’s site storage settings.";
+      return;
+    }
+    location.reload();
+  });
 
   async function firebaseAccount(operation, body) {
     const endpoint = new URL(`https://identitytoolkit.googleapis.com/v1/accounts:${operation}`);
@@ -108,15 +148,17 @@
       return;
     }
 
+    const activation = { uid: account.localId, email: account.email || email };
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ uid: account.localId }));
+      localStorage.setItem(storageKey, JSON.stringify(activation));
     } catch {
       status.textContent = "Allow site storage on this device to save your offline activation, then sign in again.";
       return;
     }
     form.reset();
-    panel.hidden = true;
-    delete root.dataset.activation;
+    status.textContent = "";
+    signedIn = activation;
+    renderAccount();
     document.querySelector("#screen").focus();
   }
 

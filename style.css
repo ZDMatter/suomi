@@ -37,6 +37,11 @@ nav a:hover,nav a[aria-current="page"]{background:#e2effd;color:#003580}
 main{padding:36px 0 20px;min-height:calc(100vh - 156px)}
 main:focus{outline:none}
 :root[data-activation="required"] :is(.skip,.top nav,.chapter-bar,#screen){display:none}
+#account-bar{width:min(1120px,calc(100% - 28px));margin:12px auto 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:.9rem}
+#account-bar[hidden]{display:none}
+#account-identity{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+#account-status{flex-basis:100%}
+#account-status:empty{display:none}
 #activation-panel{width:min(34rem,calc(100% - 32px));margin:32px auto}
 #activation-panel[hidden]{display:none}
 #activation-form,#activation-form label{display:grid;gap:10px}

@@ -1,6 +1,6 @@
 importScripts("./exercise-pages.js?course=9", "./exercise-audio.js?course=9");
 
-const cacheName = "moi-finnish-v12";
+const cacheName = "moi-finnish-v13";
 const activationConfig = new URL("./activation-config.js", self.location.href).href;
 const voiceClips = Array.from({length:9},(_,chapter)=>
   Array.from({length:3},(_,index)=>`./audio/chapter-${chapter+1}-${index+1}.wav`)
@@ -10,12 +10,12 @@ const exercisePages = [...exerciseRanges, extraExerciseRange, solutionRange].fla
 );
 const exerciseTracks = new Set(Object.values(textbookExerciseAudio).flat().map(track=>`./${track.file}`));
 const shell = [
-  "./index.html","./display.js?course=9","./style.css?course=9","./lessons.js?course=9","./chapters.js?course=9",
+  "./index.html","./display.js?course=9","./style.css?course=10","./lessons.js?course=9","./chapters.js?course=9",
   "./readings.js?course=9","./reading-translations.js?course=9","./reader.js?course=9",
   "./exercise-pages.js?course=9","./exercise-audio.js?course=9","./exercise-catalog.js?course=9",
   "./exercise-answer-bank.js?course=9","./exercise-practice.js?course=9","./exercises.js?course=9",
   "./audio-lessons.js?course=9","./pronunciation.js?course=9","./audio-practice.js?course=9","./app.js?course=9",
-  activationConfig,"./activation.js?course=9","./manifest.webmanifest","./icon-192.png","./icon-512.png",
+  activationConfig,"./activation.js?course=10","./manifest.webmanifest","./icon-192.png","./icon-512.png",
   ...voiceClips,...exercisePages,...exerciseTracks
 ];
 const entry = new URL("./index.html", self.location.href).href;
