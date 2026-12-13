@@ -333,6 +333,7 @@ function route() {
   else if (page==="exercises") exercisePage(mode,item);
   else if (page==="study") studyPage();
   else if (page==="progress") progressPage();
+  else if (page==="about") aboutPage();
   else if (page==="audio" && ["listen","speak"].includes(mode)) renderAudioRound(mode);
   else if (page==="practice" && ["mixed","review",...lessons.map(lesson=>lesson.id)].includes(mode)) practice(mode);
   else home();
@@ -471,7 +472,8 @@ picker.addEventListener("change",()=>{
   const next = new URL(location.href);
   if (picker.value==="1") next.searchParams.delete("chapter");
   else next.searchParams.set("chapter",picker.value);
-  next.hash=location.hash.startsWith("#read")?"read":location.hash.startsWith("#exercises")?"exercises":"home";
+  const [page] = location.hash.slice(1).split("/");
+  next.hash = ["read","exercises","about"].includes(page) ? page : "home";
   location.assign(next);
 });
 document.title = `Moi! Finnish · Kappale ${chapter.number}`;

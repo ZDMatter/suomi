@@ -42,6 +42,10 @@ main:focus{outline:none}
 #account-identity{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
 #account-status{flex-basis:100%}
 #account-status:empty{display:none}
+.about-panel{display:grid;gap:12px;max-width:720px;overflow-wrap:anywhere}
+.about-panel div{border-top:1px solid var(--line);padding-top:12px}
+.about-panel div p{margin-top:6px}
+.about-panel a{color:var(--blue)}
 #activation-panel{width:min(34rem,calc(100% - 32px));margin:32px auto}
 #activation-panel[hidden]{display:none}
 #activation-form,#activation-form label{display:grid;gap:10px}
