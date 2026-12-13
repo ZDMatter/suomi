@@ -1,6 +1,7 @@
 const aboutDetails = {
   designer: "D Matter and Rigby L",
   contactEmail: ""
+  
 };
 
 function aboutPage() {
