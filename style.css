@@ -36,6 +36,34 @@ nav a{padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:650;
 nav a:hover,nav a[aria-current="page"]{background:#e2effd;color:#003580}
 main{padding:36px 0 20px;min-height:calc(100vh - 156px)}
 main:focus{outline:none}
+:root[data-activation="required"] :is(.skip,.top nav,.chapter-bar,#screen){display:none}
+#account-bar{width:min(1120px,calc(100% - 28px));margin:12px auto 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:.9rem}
+#account-bar[hidden]{display:none}
+#account-identity{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+#account-status{flex-basis:100%}
+#account-status:empty{display:none}
+.about-panel{display:grid;gap:12px;max-width:720px;overflow-wrap:anywhere}
+.about-panel div{border-top:1px solid var(--line);padding-top:12px}
+.about-panel div p{margin-top:6px}
+.about-panel a{color:var(--blue)}
+.sanastot{display:grid;gap:12px}
+.sanastot-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:12px}
+.sanastot-filters label{display:grid;gap:5px;color:var(--muted);font-weight:650}
+.sanastot-filters :is(select,input){width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--control);color:var(--ink)}
+#sanastot-count{color:var(--muted)}
+.sanastot-results{padding:0;overflow:hidden}
+.sanastot-table{width:100%;border-collapse:collapse;text-align:left}
+.sanastot-table :is(th,td){padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.sanastot-table thead{background:var(--paper)}
+.sanastot-table thead th:last-child{width:5.25rem}
+.sanastot-table tr>:last-child{text-align:center}
+.sanastot-table tbody tr:last-child :is(th,td){border-bottom:0}
+#activation-panel{width:min(34rem,calc(100% - 32px));margin:32px auto}
+#activation-panel[hidden]{display:none}
+#activation-form,#activation-form label{display:grid;gap:10px}
+#activation-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--control);color:var(--ink);font:inherit}
+#activation-form .text-link{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer}
+#activation-status{min-height:1.5em;margin:0}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{letter-spacing:-.045em;line-height:1.12}
 h1{font-size:clamp(2.25rem,calc(6.3vw * var(--text-scale)),4.9rem);font-weight:850}
