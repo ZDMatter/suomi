@@ -9,22 +9,25 @@
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script src="display.js?course=8"></script>
-  <link rel="stylesheet" href="style.css?course=8">
-  <script src="lessons.js?course=8" defer></script>
-  <script src="chapters.js?course=8" defer></script>
-  <script src="readings.js?course=8" defer></script>
-  <script src="reading-translations.js?course=8" defer></script>
-  <script src="reader.js?course=8" defer></script>
-  <script src="exercise-audio.js?course=8" defer></script>
-  <script src="exercise-catalog.js?course=8" defer></script>
-  <script src="exercise-answer-bank.js?course=8" defer></script>
-  <script src="exercise-practice.js?course=8" defer></script>
-  <script src="exercises.js?course=8" defer></script>
-  <script src="audio-lessons.js?course=8" defer></script>
-  <script src="pronunciation.js?course=8" defer></script>
-  <script src="audio-practice.js?course=8" defer></script>
-  <script src="app.js?course=8" defer></script>
+  <script src="display.js?course=9"></script>
+  <link rel="stylesheet" href="style.css?course=9">
+  <script src="lessons.js?course=9" defer></script>
+  <script src="chapters.js?course=9" defer></script>
+  <script src="readings.js?course=9" defer></script>
+  <script src="reading-translations.js?course=9" defer></script>
+  <script src="reader.js?course=9" defer></script>
+  <script src="exercise-pages.js?course=9" defer></script>
+  <script src="exercise-audio.js?course=9" defer></script>
+  <script src="exercise-catalog.js?course=9" defer></script>
+  <script src="exercise-answer-bank.js?course=9" defer></script>
+  <script src="exercise-practice.js?course=9" defer></script>
+  <script src="exercises.js?course=9" defer></script>
+  <script src="audio-lessons.js?course=9" defer></script>
+  <script src="pronunciation.js?course=9" defer></script>
+  <script src="audio-practice.js?course=9" defer></script>
+  <script src="activation-config.js" defer></script>
+  <script src="activation.js?course=9" defer></script>
+  <script src="app.js?course=9" defer></script>
 </head>
 <body>
   <a class="skip" href="#screen">Skip to content</a>
@@ -50,6 +53,22 @@
     </details>
   </div>
   <main id="screen" tabindex="-1"></main>
+  <section id="activation-panel" class="panel" aria-labelledby="activation-title" hidden>
+    <h1 id="activation-title" tabindex="-1">Activate Moi! Finnish</h1>
+    <p>Verify your email once on this device. Then you can study offline.</p>
+    <p>Your email is shared with the course owner for account tracking.</p>
+    <form id="activation-form">
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password"></label>
+      <div class="actions">
+        <button class="button" type="submit" value="signin">Sign in</button>
+        <button class="button outline" type="submit" value="register">Create account</button>
+        <button class="text-link" type="submit" value="resend">Resend verification</button>
+        <button class="text-link" type="submit" value="reset">Reset password</button>
+      </div>
+      <p id="activation-status" role="status"></p>
+    </form>
+  </section>
   <footer><span>Moi! Finnish</span></footer>
   <div id="notice" role="status" aria-live="polite"></div>
 </body>

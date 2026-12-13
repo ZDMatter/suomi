@@ -36,6 +36,13 @@ nav a{padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:650;
 nav a:hover,nav a[aria-current="page"]{background:#e2effd;color:#003580}
 main{padding:36px 0 20px;min-height:calc(100vh - 156px)}
 main:focus{outline:none}
+:root[data-activation="required"] :is(.skip,.top nav,.chapter-bar,#screen){display:none}
+#activation-panel{width:min(34rem,calc(100% - 32px));margin:32px auto}
+#activation-panel[hidden]{display:none}
+#activation-form,#activation-form label{display:grid;gap:10px}
+#activation-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--control);color:var(--ink);font:inherit}
+#activation-form .text-link{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer}
+#activation-status{min-height:1.5em;margin:0}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{letter-spacing:-.045em;line-height:1.12}
 h1{font-size:clamp(2.25rem,calc(6.3vw * var(--text-scale)),4.9rem);font-weight:850}

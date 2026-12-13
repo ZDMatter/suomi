@@ -1,20 +1,31 @@
-const cacheName = "moi-finnish-v11";
+importScripts("./exercise-pages.js?course=9", "./exercise-audio.js?course=9");
+
+const cacheName = "moi-finnish-v12";
+const activationConfig = new URL("./activation-config.js", self.location.href).href;
 const voiceClips = Array.from({length:9},(_,chapter)=>
   Array.from({length:3},(_,index)=>`./audio/chapter-${chapter+1}-${index+1}.wav`)
 ).flat();
+const exercisePages = [...exerciseRanges, extraExerciseRange, solutionRange].flatMap(([first,last])=>
+  Array.from({length:last-first+1},(_,index)=>`./exercises/page-${first+index}.jpg`)
+);
+const exerciseTracks = new Set(Object.values(textbookExerciseAudio).flat().map(track=>`./${track.file}`));
 const shell = [
-  "./index.html","./display.js?course=8","./style.css?course=8","./lessons.js?course=8","./chapters.js?course=8",
-  "./readings.js?course=8","./reading-translations.js?course=8","./reader.js?course=8",
-  "./exercise-audio.js?course=8","./exercise-catalog.js?course=8","./exercise-answer-bank.js?course=8",
-  "./exercise-practice.js?course=8","./exercises.js?course=8",
-  "./audio-lessons.js?course=8","./pronunciation.js?course=8","./audio-practice.js?course=8","./app.js?course=8",
-  "./manifest.webmanifest","./icon-192.png","./icon-512.png",...voiceClips
+  "./index.html","./display.js?course=9","./style.css?course=9","./lessons.js?course=9","./chapters.js?course=9",
+  "./readings.js?course=9","./reading-translations.js?course=9","./reader.js?course=9",
+  "./exercise-pages.js?course=9","./exercise-audio.js?course=9","./exercise-catalog.js?course=9",
+  "./exercise-answer-bank.js?course=9","./exercise-practice.js?course=9","./exercises.js?course=9",
+  "./audio-lessons.js?course=9","./pronunciation.js?course=9","./audio-practice.js?course=9","./app.js?course=9",
+  activationConfig,"./activation.js?course=9","./manifest.webmanifest","./icon-192.png","./icon-512.png",
+  ...voiceClips,...exercisePages,...exerciseTracks
 ];
 const entry = new URL("./index.html", self.location.href).href;
 const assets = new Set(shell.map(path => new URL(path, self.location.href).href));
 
 self.addEventListener("install", event=>{
-  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)));
+  event.waitUntil((async()=>{
+    const cache = await caches.open(cacheName);
+    for (let index=0;index<shell.length;index+=12) await cache.addAll(shell.slice(index,index+12));
+  })());
 });
 self.addEventListener("activate", event=>{
   event.waitUntil((async()=>{
@@ -29,13 +40,25 @@ self.addEventListener("fetch", event=>{
   if (request.method!=="GET" || !request.url.startsWith(self.registration.scope)) return;
   if (request.mode==="navigate") {
     event.respondWith(fetch(request).catch(async()=> (await caches.match(entry)) || Response.error()));
+  } else if (request.url===activationConfig) {
+    event.respondWith((async()=>{
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(request,{cache:"no-store"});
+        if (response.ok) {
+          await cache.put(request,response.clone());
+          return response;
+        }
+      } catch { /* Use the bundled configuration while offline. */ }
+      return (await cache.match(request)) || Response.error();
+    })());
   } else if (assets.has(request.url)) {
     event.respondWith((async()=>{
       const cache = await caches.open(cacheName);
       const cached = await cache.match(request.url);
       if (!cached) return fetch(request);
       const range = request.headers.get("Range");
-      return range && request.url.endsWith(".wav") ? audioRange(cached,range) : cached;
+      return range && /\.(wav|mp3)$/.test(request.url) ? audioRange(cached,range) : cached;
     })());
   }
 });
